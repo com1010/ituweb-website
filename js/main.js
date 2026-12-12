@@ -245,14 +245,9 @@
       showToast("Demo registration submitted for " + email + ". Connect a backend to enable real accounts.");
     });
   }
-  var contactForm = document.getElementById("contactForm");
-  if (contactForm) {
-    contactForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-      contactForm.reset();
-      showToast("Thank you. Your message has been received. We will reply within one business day.");
-    });
-  }
+  /* Contact form posts natively to FormSubmit (see contact.html).
+     * The submit handler is intentionally absent so the browser sends the
+     * real request, which triggers the owner email and the auto-reply. */
 
   /* ---------- Init ---------- */
   document.addEventListener("DOMContentLoaded", wrapCJK);
