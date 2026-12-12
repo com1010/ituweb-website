@@ -35,17 +35,22 @@
             return;
           }
           var u = res.data.user;
+          var label = u.name || (u.email ? u.email.split("@")[0] : "member");
           var avatar = u.picture
             ? '<img class="account-avatar" src="' + u.picture + '" alt="">'
-            : '<div class="account-avatar-fallback">' + (u.name || u.email).charAt(0).toUpperCase() + '</div>';
+            : '<div class="account-avatar-fallback">' + label.charAt(0).toUpperCase() + '</div>';
+          var provider = u.provider === "google" ? "Google" : (u.provider === "wechat" ? "WeChat" : "Email");
+          var emailRow = u.email
+            ? "<div><span>Email</span><strong>" + u.email + "</strong></div>"
+            : "";
           card.innerHTML =
             avatar +
-            "<h1>Welcome, " + (u.name || u.email.split("@")[0]) + "</h1>" +
+            "<h1>Welcome, " + label + "</h1>" +
             "<p class='subtitle'>Your ITUweb account is active.</p>" +
             "<div class='account-info'>" +
-              "<div><span>Email</span><strong>" + u.email + "</strong></div>" +
+              emailRow +
               "<div><span>Name</span><strong>" + (u.name || "-") + "</strong></div>" +
-              "<div><span>Sign-in method</span><strong>" + (u.provider === "google" ? "Google" : "Email") + "</strong></div>" +
+              "<div><span>Sign-in method</span><strong>" + provider + "</strong></div>" +
               "<div><span>Member since</span><strong>" + (u.created_at || "").slice(0, 10) + "</strong></div>" +
             "</div>" +
             "<a href='services.html' class='btn btn-primary'>Explore services</a>";

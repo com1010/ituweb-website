@@ -10,6 +10,41 @@ export function clientId(env) {
     : null;
 }
 
+export const WX_STATE_COOKIE = "ituweb_wx_state";
+
+export function wechatConfigured(env) {
+  return !!(env.WECHAT_APP_ID && env.WECHAT_APP_SECRET);
+}
+
+// WeChat sometimes returns UTF-8 bytes exposed as Latin-1 chars in nickname.
+export function decodeWechatText(value) {
+  if (!value) return value;
+  try {
+    var bytes = new Uint8Array(value.length);
+    for (var i = 0; i < value.length; i++) bytes[i] = value.charCodeAt(i) & 0xff;
+    var decoded = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return decoded || value;
+  } catch (e) {
+    return value;
+  }
+}
+
+export function htmlPage(title, message) {
+  return new Response(
+    "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
+    "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
+    "<title>" + title + " | ITUweb</title>" +
+    "<style>body{font-family:Montserrat,Arial,sans-serif;background:#f5f7fb;color:#1f2a44;" +
+    "display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}" +
+    ".box{background:#fff;border-radius:16px;padding:40px;max-width:440px;text-align:center;" +
+    "box-shadow:0 12px 40px rgba(0,0,0,.08)}h1{color:#7496ee;margin:0 0 12px}" +
+    "a{color:#7496ee;text-decoration:none;font-weight:600}</style></head><body>" +
+    "<div class=\"box\"><h1>ITUweb</h1><p>" + message + "</p>" +
+    "<p><a href=\"/login\">Back to sign in</a></p></div></body></html>",
+    { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } }
+  );
+}
+
 export function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,

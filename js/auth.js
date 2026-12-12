@@ -3,6 +3,7 @@
   "use strict";
 
   var clientId = null;
+  var wechatEnabled = false;
 
   function showError(msg) {
     var box = document.querySelector(".google-section");
@@ -61,24 +62,44 @@
     });
   }
 
+  function startWeChat(btn) {
+    if (!wechatEnabled) {
+      showError("WeChat sign-in is not configured yet. Please use email or Google.");
+      return;
+    }
+    btn.disabled = true;
+    fetch("/api/auth/wechat/start", { credentials: "same-origin" })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.data.url) {
+          btn.disabled = false;
+          showError(res.data.error || "Unable to start WeChat sign-in. Please try again.");
+          return;
+        }
+        window.location.href = res.data.url;
+      })
+      .catch(function () { btn.disabled = false; showError("Network error. Please try again."); });
+  }
+
+  document.addEventListener("click", function (e) {
+    var googleBtn = e.target.closest && e.target.closest("#googleSignUpBtn, #googleSignInBtn");
+    if (googleBtn) {
+      if (!clientId) showError("Google sign-in is not configured yet. Please use email or WeChat.");
+      return;
+    }
+    var wxBtn = e.target.closest && e.target.closest("#wechatSignUpBtn, #wechatSignInBtn");
+    if (wxBtn) startWeChat(wxBtn);
+  });
+
   fetch("/api/auth/config")
     .then(function (r) { return r.json(); })
     .then(function (d) {
       clientId = d.googleClientId;
-      if (!clientId) {
-        showError("Google sign-in is not configured yet. Please use email registration.");
-        return;
+      wechatEnabled = !!d.wechatEnabled;
+      if (clientId) {
+        if (window.google && google.accounts && google.accounts.id) initGoogle();
+        else window.addEventListener("load", initGoogle);
       }
-      if (window.google && google.accounts && google.accounts.id) initGoogle();
-      else window.addEventListener("load", initGoogle);
     })
     .catch(function () { showError("Unable to load sign-in configuration."); });
-
-  var fallbackBtn = null;
-  document.addEventListener("click", function (e) {
-    if (e.target.id === "googleSignUpBtn" || e.target.id === "googleSignInBtn") {
-      showError("Google sign-in is not configured yet. Please use email registration.");
-    }
-  });
-  void fallbackBtn;
 })();
