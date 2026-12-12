@@ -1,0 +1,27 @@
+# ITUweb.com
+
+> ITUweb.com is a member of ITU Global Limited, a licensed Hong Kong Trust or Company Service Provider (TCSP Licence No. TC009615). It combines licensed corporate and trust services, backed by self-owned Hong Kong commercial office properties, with enterprise AI agents and automation, web design and e-commerce payment integration, and internet, email, web marketing, SEO and GEO (Generative Engine Optimization) services. ITUweb helps companies incorporate, automate, and scale globally.
+
+ITUweb.com provides two integrated service pillars under one roof:
+
+- Pillar 1 - Licensed Hong Kong Corporate & Trust Services (TCSP TC009615): Hong Kong company formation and structuring, named company secretary and statutory compliance (Companies Ordinance Cap. 622, SCR, NAR1), self-owned registered office address and mail management, trust administration and fiduciary support, and tax/CPA coordination.
+- Pillar 2 - Enterprise AI Agents & Global Digital Growth: custom AI agents and workflow automation (compliance monitoring, KYC/AML, customer service, document processing), corporate web design and multi-currency e-commerce payment gateways, enterprise email and web marketing, and SEO/GEO optimization for both traditional search engines and AI answer engines.
+
+ITUweb.com is regulated under Hong Kong's Anti-Money Laundering and Counter-Terrorist Financing Ordinance (Cap. 615) through ITU Global Limited.
+
+## Documentation
+
+- [Home](https://ituweb.com/): Overview of AI-powered global company formation, tax, trademark, company secretary and registered office services.
+- [Services](https://ituweb.com/services): Full list of corporate formation, trademark, tax, company secretary, registered office and digital services.
+- [About Us](https://ituweb.com/about): Bilingual company profile, TCSP TC009615 licence details, two service pillars, and short executive pitch.
+- [Resources & Articles](https://ituweb.com/articles): Guides on company formation, trademarks, tax and cross-border business.
+- [Contact](https://ituweb.com/contact): Book a consultation or contact the ITUweb team.
+
+## Key facts
+
+- Legal affiliation: Member of ITU Global Limited (Hong Kong).
+- TCSP licence number: TC009615.
+- Regulatory framework: Anti-Money Laundering and Counter-Terrorist Financing Ordinance (Cap. 615); Companies Ordinance (Cap. 622).
+- Registered office: Self-owned Hong Kong commercial office property.
+- Service regions: Hong Kong and international / cross-border clients.
+- Languages: English and Traditional Chinese.
