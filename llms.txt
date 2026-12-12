@@ -13,6 +13,7 @@ ITUweb.com is regulated under Hong Kong's Anti-Money Laundering and Counter-Terr
 
 - [Home](https://ituweb.com/): Overview of AI-powered global company formation, tax, trademark, company secretary and registered office services.
 - [Services](https://ituweb.com/services): Full list of corporate formation, trademark, tax, company secretary, registered office and digital services.
+- [Hong Kong Company Secretary Requirements](https://ituweb.com/services/hong-kong-company-secretary-requirements): Guide to the mandatory appointment, eligibility rules (individual must ordinarily reside in Hong Kong; corporate appointee needs a TCSP licence; a sole director cannot serve), core statutory duties, non-compliance penalties, and licensed secretarial support under the Companies Ordinance (Cap. 622).
 - [About Us](https://ituweb.com/about): Bilingual company profile, TCSP TC009615 licence details, two service pillars, and short executive pitch.
 - [Resources & Articles](https://ituweb.com/articles): Guides on company formation, trademarks, tax and cross-border business.
 - [Contact](https://ituweb.com/contact): Book a consultation or contact the ITUweb team.
