@@ -1,0 +1,102 @@
+/* Shared auth helpers for ITUweb Pages Functions */
+
+export const SESSION_COOKIE = "ituweb_session";
+export const SESSION_DAYS = 30;
+export const FALLBACK_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
+
+export function clientId(env) {
+  return (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_ID !== FALLBACK_CLIENT_ID)
+    ? env.GOOGLE_CLIENT_ID
+    : null;
+}
+
+export function json(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", ...extraHeaders },
+  });
+}
+
+function b64urlToBytes(str) {
+  let s = str.replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+export async function verifyGoogleCredential(credential, expectedClientId) {
+  const parts = credential.split(".");
+  if (parts.length !== 3) throw new Error("Malformed credential");
+  const [headerB64, payloadB64, sigB64] = parts;
+  const header = JSON.parse(new TextDecoder().decode(b64urlToBytes(headerB64)));
+  const payload = JSON.parse(new TextDecoder().decode(b64urlToBytes(payloadB64)));
+
+  if (header.alg !== "RS256") throw new Error("Unsupported algorithm");
+  if (payload.iss !== "https://accounts.google.com" && payload.iss !== "accounts.google.com") {
+    throw new Error("Invalid issuer");
+  }
+  if (payload.aud !== expectedClientId) throw new Error("Invalid audience");
+  if (!payload.email_verified) throw new Error("Email not verified");
+  if ((payload.exp || 0) * 1000 < Date.now()) throw new Error("Credential expired");
+
+  const certsRes = await fetch("https://www.googleapis.com/oauth2/v3/certs");
+  if (!certsRes.ok) throw new Error("Unable to fetch Google keys");
+  const certs = await certsRes.json();
+  const jwk = certs.keys.find((k) => k.kid === header.kid);
+  if (!jwk) throw new Error("Signing key not found");
+
+  const key = await crypto.subtle.importKey(
+    "jwk", jwk,
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false, ["verify"]
+  );
+  const signature = b64urlToBytes(sigB64);
+  const signedData = new TextEncoder().encode(`${headerB64}.${payloadB64}`);
+  const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, signature, signedData);
+  if (!valid) throw new Error("Invalid signature");
+
+  return {
+    sub: payload.sub,
+    email: payload.email,
+    name: payload.name || payload.email.split("@")[0],
+    picture: payload.picture || null,
+  };
+}
+
+export async function hashToken(token) {
+  const data = new TextEncoder().encode(token);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function newToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function cookieHeader(token, days = SESSION_DAYS) {
+  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${days * 24 * 60 * 60}`;
+}
+
+export function getCookie(request, name) {
+  const raw = request.headers.get("Cookie") || "";
+  for (const part of raw.split(";")) {
+    const [k, ...v] = part.trim().split("=");
+    if (k === name) return v.join("=");
+  }
+  return null;
+}
+
+export async function getUserFromRequest(request, env) {
+  const token = getCookie(request, SESSION_COOKIE);
+  if (!token) return null;
+  const hash = await hashToken(token);
+  const row = await env.ituweb_users.prepare(
+    `SELECT u.id, u.email, u.name, u.picture, u.provider, u.created_at
+     FROM sessions s JOIN users u ON u.id = s.user_id
+     WHERE s.token_hash = ? AND s.expires_at > ?`
+  ).bind(hash, Date.now()).first();
+  return row || null;
+}

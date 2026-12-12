@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account | ITUweb</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237496ee'/%3E%3Ctext x='16' y='22' font-size='18' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3EI%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Montserrat:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand"><span class="brand-mark">I</span><span class="brand-name">ITUweb<span class="brand-dot">.</span></span></a>
+      <nav class="main-nav"><a href="index.html">Home</a><a href="services.html">Services</a><a href="about.html">About Us</a><a href="contact.html">Contact</a></nav>
+      <div class="header-actions"><button class="btn btn-outline btn-sm" id="logoutBtn">Sign out</button></div>
+    </div>
+  </header>
+
+  <main class="auth-wrap">
+    <div class="account-card" id="accountCard">
+      <p>Loading your account...</p>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var card = document.getElementById("accountCard");
+      fetch("/api/auth/me", { credentials: "same-origin" })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.data.user) {
+            window.location.href = "login.html";
+            return;
+          }
+          var u = res.data.user;
+          var avatar = u.picture
+            ? '<img class="account-avatar" src="' + u.picture + '" alt="">'
+            : '<div class="account-avatar-fallback">' + (u.name || u.email).charAt(0).toUpperCase() + '</div>';
+          card.innerHTML =
+            avatar +
+            "<h1>Welcome, " + (u.name || u.email.split("@")[0]) + "</h1>" +
+            "<p class='subtitle'>Your ITUweb account is active.</p>" +
+            "<div class='account-info'>" +
+              "<div><span>Email</span><strong>" + u.email + "</strong></div>" +
+              "<div><span>Name</span><strong>" + (u.name || "-") + "</strong></div>" +
+              "<div><span>Sign-in method</span><strong>" + (u.provider === "google" ? "Google" : "Email") + "</strong></div>" +
+              "<div><span>Member since</span><strong>" + (u.created_at || "").slice(0, 10) + "</strong></div>" +
+            "</div>" +
+            "<a href='services.html' class='btn btn-primary'>Explore services</a>";
+        })
+        .catch(function () { window.location.href = "login.html"; });
+
+      document.getElementById("logoutBtn").addEventListener("click", function () {
+        fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" })
+          .then(function () { sessionStorage.removeItem("ituweb_user"); window.location.href = "index.html"; });
+      });
+    })();
+  </script>
+</body>
+</html>

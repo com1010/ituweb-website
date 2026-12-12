@@ -1,0 +1,8 @@
+name = "ituweb"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-12"
+
+[[d1_databases]]
+binding = "ituweb_users"
+database_name = "ituweb-users"
+database_id = "6fc51f66-64f9-4e82-be1b-ab58da6506a3"
