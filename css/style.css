@@ -83,6 +83,30 @@ button{font-family:inherit;cursor:pointer}
 .nav-toggle{display:none;flex-direction:column;gap:5px;background:none;border:0;padding:8px}
 .nav-toggle span{width:24px;height:2px;background:var(--dark);border-radius:2px}
 
+/* ----- Hong Kong Setup Top Feature ----- */
+.hk-setup-section{position:relative;overflow:hidden;padding:64px 0 58px;background:linear-gradient(160deg,#f7faff 0%,#eef3fd 55%,#e6eeff 100%)}
+.hk-setup-grid{display:grid;grid-template-columns:.82fr 1.18fr;gap:48px;align-items:center}
+.hk-setup-copy h1{font-family:Lora,Georgia,serif;font-size:2.7rem;line-height:1.15;margin-bottom:18px}
+.hk-setup-copy p{font-size:.98rem;color:var(--gray);margin-bottom:26px;max-width:560px}
+.hk-setup-actions{display:flex;flex-wrap:wrap;gap:12px}
+.hk-setup-chart{background:#fff;border:1px solid #dbe4f7;border-radius:var(--radius);padding:14px;box-shadow:0 20px 50px rgba(25,25,25,.12)}
+.hk-setup-chart img{display:block;width:100%;height:auto;border-radius:8px}
+.hk-steps-section{padding:84px 0;background:#fff;border-bottom:1px solid var(--border)}
+.hk-steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.hk-step-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:32px 28px;transition:.25s}
+.hk-step-card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:transparent}
+.hk-step-num{display:inline-block;background:rgba(116,150,238,.14);color:var(--blue-dark);font-size:.76rem;font-weight:700;letter-spacing:1px;padding:6px 12px;border-radius:20px;margin-bottom:18px}
+.hk-step-card h3{font-size:1.15rem}
+.hk-step-card p{font-size:.9rem;margin-bottom:16px}
+.hk-step-card a{font-size:.82rem;font-weight:600;color:var(--blue-dark)}
+.hk-scr-resources{padding:84px 0;background:var(--light)}
+.scr-resource-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.scr-resource-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:8px;color:var(--gray);transition:.25s;min-height:155px}
+.scr-resource-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--blue);color:var(--gray)}
+.scr-file-type{display:inline-block;align-self:flex-start;font-size:.68rem;font-weight:700;letter-spacing:1px;color:var(--blue-dark);background:rgba(116,150,238,.14);padding:4px 9px;border-radius:5px}
+.scr-resource-card strong{color:var(--dark);font-size:.98rem}
+.scr-resource-card span:last-child{font-size:.82rem;line-height:1.55}
+
 /* ----- Hero ----- */
 .hero{position:relative;overflow:hidden;padding:80px 0 90px;background:linear-gradient(160deg,#f7faff 0%,#eef3fd 55%,#e6eeff 100%)}
 .hero-bg-shape{position:absolute;top:-180px;right:-120px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(116,150,238,.16),transparent 68%)}
@@ -328,6 +352,10 @@ button{font-family:inherit;cursor:pointer}
   .hero-visual{min-height:360px}
   .float-1{left:0}.float-2{right:0}
   .card-grid.three{grid-template-columns:repeat(2,1fr)}
+  .hk-setup-grid{grid-template-columns:1fr;gap:32px}
+  .hk-setup-copy h1{font-size:2.3rem}
+  .hk-steps-grid{grid-template-columns:repeat(2,1fr)}
+  .scr-resource-grid{grid-template-columns:repeat(2,1fr)}
   .why-grid{grid-template-columns:1fr;gap:36px}
   .footer-grid{grid-template-columns:repeat(2,1fr)}
 }
@@ -339,6 +367,9 @@ button{font-family:inherit;cursor:pointer}
   h2{font-size:1.7rem}
   .country-grid{grid-template-columns:repeat(3,1fr)}
   .card-grid.three{grid-template-columns:1fr}
+  .hk-setup-section{padding:48px 0 42px}
+  .hk-setup-copy h1{font-size:2rem}
+  .hk-steps-grid,.scr-resource-grid{grid-template-columns:1fr}
   .quiz-grid{grid-template-columns:1fr}
   .country-detail{flex-wrap:wrap}
   .country-detail .btn{margin-left:0}
