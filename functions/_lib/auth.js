@@ -30,8 +30,13 @@ export async function verifyGoogleCredential(credential, expectedClientId) {
   const parts = credential.split(".");
   if (parts.length !== 3) throw new Error("Malformed credential");
   const [headerB64, payloadB64, sigB64] = parts;
-  const header = JSON.parse(new TextDecoder().decode(b64urlToBytes(headerB64)));
-  const payload = JSON.parse(new TextDecoder().decode(b64urlToBytes(payloadB64)));
+  let header, payload;
+  try {
+    header = JSON.parse(new TextDecoder().decode(b64urlToBytes(headerB64)));
+    payload = JSON.parse(new TextDecoder().decode(b64urlToBytes(payloadB64)));
+  } catch {
+    throw new Error("Malformed credential");
+  }
 
   if (header.alg !== "RS256") throw new Error("Unsupported algorithm");
   if (payload.iss !== "https://accounts.google.com" && payload.iss !== "accounts.google.com") {
