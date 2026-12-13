@@ -249,6 +249,167 @@
      * The submit handler is intentionally absent so the browser sends the
      * real request, which triggers the owner email and the auto-reply. */
 
+  /* ---------- Live HK company name search (Companies Registry open data) ---------- */
+  var crForm = document.getElementById("crSearchForm");
+  if (crForm) {
+    var crQuery = document.getElementById("crQuery");
+    var crMatch = document.getElementById("crMatch");
+    var crStatus = document.getElementById("crStatus");
+    var crResults = document.getElementById("crResults");
+    var crSubmit = document.getElementById("crSubmit");
+
+    function crLink(href, label, cls) {
+      var a = document.createElement("a");
+      a.href = href;
+      a.textContent = label;
+      if (cls) a.className = cls;
+      return a;
+    }
+
+    function crShowUnavailable() {
+      var box = document.createElement("div");
+      box.className = "cr-result-empty";
+      var strong = document.createElement("strong");
+      strong.textContent = "The live registry could not be reached right now.";
+      var note = document.createElement("p");
+      note.textContent = "You can search the official portal directly or ask our licensed TCSP team to check the name for you.";
+      var links = document.createElement("div");
+      links.className = "cr-form";
+      links.appendChild(crLink("https://www.e-services.cr.gov.hk/", "CR e-Services Portal", "btn btn-outline"));
+      links.appendChild(crLink("contact.html#consultation", "Ask our team", "btn btn-outline"));
+      box.appendChild(strong);
+      box.appendChild(note);
+      box.appendChild(links);
+      crResults.appendChild(box);
+    }
+
+    function crShowResults(data) {
+      if (!data.results.length) {
+        var box = document.createElement("div");
+        box.className = "cr-result-empty";
+        var strong = document.createElement("strong");
+        strong.textContent = "Good news. No existing live company " +
+          (data.match === "equal" ? "matches" : "starts with") + " \"" + data.query + "\".";
+        var note = document.createElement("p");
+        note.textContent = "Final name approval is subject to Companies Registry rules. Our licensed team will confirm clearance before filing.";
+        var cta = crLink(
+          "contact.html?company_name=" + encodeURIComponent(data.query) + "#consultation",
+          "Reserve & Register \"" + data.query + "\" with ITUweb (TCSP TC009615)",
+          "btn"
+        );
+        box.appendChild(strong);
+        box.appendChild(note);
+        box.appendChild(cta);
+        crResults.appendChild(box);
+        return;
+      }
+
+      var list = document.createElement("div");
+      list.className = "cr-result-list";
+      data.results.forEach(function (item) {
+        var row = document.createElement("div");
+        row.className = "cr-result-row";
+        var name = document.createElement("strong");
+        name.textContent = item.nameEn || item.nameZh || "Name on record";
+        row.appendChild(name);
+        if (item.nameZh && item.nameEn) {
+          var zh = document.createElement("span");
+          zh.className = "zh";
+          zh.textContent = item.nameZh;
+          row.appendChild(zh);
+        }
+        var meta = document.createElement("div");
+        meta.className = "cr-result-meta";
+        var parts = [];
+        if (item.brn) parts.push("BRN: " + item.brn);
+        if (item.companyType) parts.push(item.companyType);
+        if (item.incorporationDate) parts.push("Incorporated " + item.incorporationDate);
+        if (item.address) parts.push("Registered office: " + item.address);
+        meta.textContent = parts.join(" | ") || "Details available on the CR portal";
+        row.appendChild(meta);
+        list.appendChild(row);
+      });
+      crResults.appendChild(list);
+
+      if (data.total > data.results.length) {
+        var more = document.createElement("p");
+        more.className = "cr-result-more";
+        more.textContent = "Showing " + data.results.length + " of " + data.total +
+          " matching records. Refine your search for more specific results.";
+        crResults.appendChild(more);
+      }
+
+      crResults.appendChild(crLink(
+        "contact.html?company_name=" + encodeURIComponent(data.query) + "#consultation",
+        "Ask our TCSP team about this name",
+        "btn btn-outline cr-result-cta"
+      ));
+    }
+
+    crForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var term = crQuery.value.trim();
+      if (term.length < 2) {
+        crStatus.className = "cr-status error";
+        crStatus.textContent = "Please enter at least 2 characters.";
+        return;
+      }
+
+      crResults.textContent = "";
+      crStatus.className = "cr-status loading";
+      crStatus.textContent = "Searching Hong Kong Companies Registry...";
+      crSubmit.disabled = true;
+
+      var endpoint = "/api/hk-company-search?q=" + encodeURIComponent(term) +
+        "&match=" + encodeURIComponent(crMatch.value);
+
+      fetch(endpoint, { headers: { Accept: "application/json" } })
+        .then(function (response) {
+          return response.json().catch(function () { return {}; }).then(function (data) {
+            return { ok: response.ok, data: data };
+          });
+        })
+        .then(function (payload) {
+          if (!payload.ok || !payload.data || payload.data.ok === false) {
+            throw new Error((payload.data && payload.data.error) || "Search failed");
+          }
+          var data = payload.data;
+          crStatus.className = "cr-status ok";
+          crStatus.textContent = data.results.length
+            ? "Found " + data.total + " live company record(s) " +
+              (data.match === "equal" ? "matching" : "starting with") + " \"" + data.query + "\":"
+            : "";
+          crShowResults(data);
+        })
+        .catch(function () {
+          crStatus.className = "cr-status error";
+          crStatus.textContent = "";
+          crShowUnavailable();
+        })
+        .finally(function () {
+          crSubmit.disabled = false;
+        });
+    });
+  }
+
+  /* ---------- Pre-fill consultation from the company name checker ---------- */
+  try {
+    var proposedName = new URLSearchParams(window.location.search).get("company_name");
+    if (proposedName) {
+      var serviceField = document.getElementById("cservice");
+      var messageField = document.getElementById("cmsg");
+      if (serviceField && !serviceField.value) {
+        serviceField.value = "Hong Kong company formation - name check";
+      }
+      if (messageField && !messageField.value) {
+        messageField.value = "I would like to check the availability and register the name: " +
+          proposedName + "\n\nPlease contact me about the next steps.";
+      }
+    }
+  } catch (error) {
+    /* Pre-fill is optional; ignore malformed URLs. */
+  }
+
   /* ---------- Init ---------- */
   document.addEventListener("DOMContentLoaded", wrapCJK);
 })();

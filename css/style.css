@@ -341,6 +341,38 @@ button{font-family:inherit;cursor:pointer}
 .faq-item{border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin-bottom:12px;background:#fff}
 .faq-item h3{font-size:.98rem;margin:0 0 6px}
 
+/* ----- Live Hong Kong company name search ----- */
+.cr-widget{background:#fff;border:1px solid #dbe4f7;border-radius:var(--radius);padding:32px;margin-bottom:34px;box-shadow:var(--shadow)}
+.cr-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:22px}
+.cr-head-icon{width:48px;height:48px;border-radius:12px;background:rgba(116,150,238,.14);color:var(--blue-dark);display:grid;place-items:center;font-size:1.4rem;flex:none}
+.cr-head h3{font-size:1.25rem;margin-bottom:6px}
+.cr-head p{font-size:.9rem;margin:0;max-width:760px}
+.cr-form{display:flex;gap:10px;flex-wrap:wrap}
+.cr-form input{flex:1;min-width:240px;border:1px solid #d7deea;border-radius:9px;padding:13px 16px;font-family:inherit;font-size:.95rem;color:var(--dark);outline:none;transition:.2s}
+.cr-form input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(116,150,238,.15)}
+.cr-form select{border:1px solid #d7deea;border-radius:9px;padding:13px 14px;font-family:inherit;font-size:.9rem;color:var(--dark);background:#fff;outline:none}
+.cr-form select:focus{border-color:var(--blue)}
+.cr-form button[disabled]{opacity:.65;cursor:wait}
+.cr-status{font-size:.88rem;font-weight:600;color:var(--gray);margin-top:16px;min-height:1.2em}
+.cr-status.loading{color:var(--blue-dark)}
+.cr-status.ok{color:var(--dark)}
+.cr-status.error{color:#c0392b;font-weight:400}
+.cr-results{margin-top:6px}
+.cr-result-empty{background:#eefaf2;border:1px solid #9bd8b6;border-radius:12px;padding:20px 22px}
+.cr-result-empty strong{display:block;color:#176b45;font-size:1rem;margin-bottom:6px}
+.cr-result-empty p{font-size:.85rem;color:#327a56;margin:0 0 14px}
+.cr-result-empty .btn{background:#2f9e63;border-color:#2f9e63;color:#fff;font-size:.85rem;padding:11px 18px}
+.cr-result-empty .btn:hover{background:#268653;border-color:#268653;color:#fff}
+.cr-result-list{display:flex;flex-direction:column;gap:9px}
+.cr-result-row{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 18px}
+.cr-result-row strong{display:block;color:var(--dark);font-size:.98rem}
+.cr-result-row .zh{display:block;color:var(--gray);font-size:.88rem}
+.cr-result-meta{font-size:.8rem;color:#8a93a3;margin-top:5px;line-height:1.5;overflow-wrap:anywhere}
+.cr-result-more{font-size:.82rem;color:#8a93a3;margin:14px 0 0}
+.cr-result-cta{margin-top:16px;font-size:.85rem}
+.cr-disclaimer{font-size:.78rem;color:#8a93a3;margin:20px 0 0;line-height:1.6}
+.cr-disclaimer a{text-decoration:underline}
+
 /* responsive */
 @media(max-width:1024px){
   .main-nav{gap:16px}
