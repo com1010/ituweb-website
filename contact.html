@@ -51,19 +51,15 @@
     <div class="container why-grid">
       <div id="consultation">
         <h2>Send us a message</h2>
-        <form id="contactForm" action="https://formsubmit.co/2f4dcac775a60a679681ff35ec4aed3f" method="POST">
-          <input type="hidden" name="_subject" value="New consultation request - ITUweb.com">
-          <input type="hidden" name="_replyto" value="">
-          <input type="hidden" name="_template" value="table">
-          <input type="hidden" name="_webhook" value="https://ituweb.com/api/contact">
-          <input type="hidden" name="_autoresponse" value="Thank you for contacting ITUweb. We have received your message and our compliance team will reply within one business day.">
-          <input type="hidden" name="_next" value="https://ituweb.com/contact-thanks.html">
+        <form id="contactForm" novalidate>
           <div class="field"><label for="cname">Full name <span class="req">*</span></label><input type="text" id="cname" name="name" placeholder="Your name" required></div>
-          <div class="field"><label for="cemail">Email <span class="req">*</span></label><input type="email" id="cemail" name="email" placeholder="you@example.com" required onchange="document.querySelector('input[name=_replyto]').value=this.value"></div>
+          <div class="field"><label for="cemail">Email <span class="req">*</span></label><input type="email" id="cemail" name="email" placeholder="you@example.com" required></div>
           <div class="field"><label for="cservice">Service of interest</label><input type="text" id="cservice" name="service" placeholder="e.g. Hong Kong company formation"></div>
           <div class="field"><label for="cmsg">Message <span class="req">*</span></label><textarea id="cmsg" name="message" rows="4" placeholder="Tell us what you need" required></textarea></div>
           <div style="position:absolute;left:-9999px" aria-hidden="true"><label for="cwebsite">Website</label><input type="text" id="cwebsite" name="website" tabindex="-1" autocomplete="off"></div>
-          <button type="submit" class="btn btn-primary" id="contactSubmit">Send Message</button>
+          <div id="contactStatus" class="form-status" role="status" aria-live="polite"></div>
+          <button type="submit" class="btn btn-primary" id="contactSubmit">Open Email App to Send</button>
+          <p class="form-hint">This opens your own email app with the message ready to send to help@ituweb.com. Just press Send there.</p>
         </form>
       </div>
       <div>

@@ -143,9 +143,11 @@
   }
 
   function addMsg(text, who) {
+    if (!chatMessages) return;
     var el = document.createElement("div");
     el.className = "chat-msg " + (who === "user" ? "user" : "bot");
-    el.innerHTML = text;
+    if (who === "user") el.textContent = text;
+    else el.innerHTML = text; // bot replies are trusted static KB content
     chatMessages.appendChild(el);
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }
@@ -200,14 +202,15 @@
   }
 
   function sendChatMessage(text, isUser) {
-    if (!text || !text.trim()) return;
-    if (isUser) addMsg(escapeHTML(text.trim()), "user");
+    if (!chatMessages || !text || !text.trim()) return;
+    if (isUser) addMsg(text.trim(), "user");
     var typing = document.createElement("div");
     typing.className = "chat-msg bot";
-    typing.innerHTML = "<i>Typing...</i>";
+    typing.textContent = "Typing...";
     chatMessages.appendChild(typing);
     chatMessages.scrollTop = chatMessages.scrollHeight;
     setTimeout(function () {
+      if (!typing.parentNode) return;
       typing.innerHTML = getReply(text);
       chatMessages.scrollTop = chatMessages.scrollHeight;
     }, 550);
@@ -294,9 +297,61 @@
         registerForm.querySelector("button[type=submit]"));
     });
   }
-  /* Contact form posts natively to FormSubmit (see contact.html).
-     * The submit handler is intentionally absent so the browser sends the
-     * real request, which triggers the owner email and the auto-reply. */
+  /* ---------- Contact / Book a Consultation form (first-party AJAX) ---------- */
+  var contactForm = document.getElementById("contactForm");
+  if (contactForm) {
+    contactForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var status = document.getElementById("contactStatus");
+      var btn = document.getElementById("contactSubmit");
+      var name = document.getElementById("cname").value.trim();
+      var email = document.getElementById("cemail").value.trim();
+      var service = document.getElementById("cservice").value.trim();
+      var message = document.getElementById("cmsg").value.trim();
+      var website = document.getElementById("cwebsite") ? document.getElementById("cwebsite").value : "";
+
+      function setStatus(text, isError) {
+        if (!status) return;
+        status.textContent = text;
+        status.className = "form-status " + (isError ? "error" : "success") + " show";
+      }
+      if (website) return; // honeypot: silently drop bot submissions
+      if (!name || !email || !message) {
+        setStatus("Please complete your name, email and message.", true);
+        return;
+      }
+
+      // Build a native mailto: link with the message prefilled. No third-party service.
+      var subject = "New consultation request - ITUweb.com";
+      var body =
+        "Name: " + name + "\n" +
+        "Email: " + email + "\n" +
+        "Service of interest: " + (service || "-") + "\n\n" +
+        message;
+      var mailto = "mailto:help@ituweb.com?subject=" + encodeURIComponent(subject) +
+        "&body=" + encodeURIComponent(body);
+
+      // Log the enquiry to D1 as a backup (best effort, never blocks the email flow).
+      fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ name: name, email: email, service: service, message: message }),
+      }).catch(function () {});
+
+      // Keep a visible fallback link in case the device has no mail app configured.
+      status.textContent = "Your email app should open now. Press Send there to deliver your message. ";
+      var link = document.createElement("a");
+      link.href = mailto;
+      link.textContent = "Click here if it did not open";
+      status.appendChild(link);
+      status.className = "form-status success show";
+      btn.disabled = false;
+      btn.textContent = "Open Email App to Send";
+
+      window.location.href = mailto;
+    });
+  }
 
   /* ---------- Live HK company name search (Companies Registry open data) ---------- */
   var crForm = document.getElementById("crSearchForm");

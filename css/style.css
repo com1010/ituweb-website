@@ -485,6 +485,9 @@ button{font-family:inherit;cursor:pointer}
 /* ----- Contact form status + textarea ----- */
 .field textarea{width:100%;padding:13px 15px;border:1.5px solid var(--border);border-radius:9px;font-size:.92rem;font-family:inherit;outline:0;transition:.2s;resize:vertical;min-height:110px}
 .field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(116,150,238,.12)}
-.form-status{font-size:.85rem;margin:12px 0 0;min-height:1.2em}
-.form-status.success{color:#1a8a4a}
-.form-status.error{color:#c0392b}
+.form-status{font-size:.85rem;margin:12px 0 0;display:none;line-height:1.5}
+.form-status.show{display:block;padding:10px 12px;border-radius:8px}
+.form-status.success{color:#1a8a4a;background:#eafaf1;border:1px solid #b7e4c9}
+.form-status.success a{color:#1a8a4a;font-weight:600;text-decoration:underline}
+.form-status.error{color:#c0392b;background:#fdecea;border:1px solid #f5c2bd}
+.form-hint{font-size:.78rem;color:var(--gray);line-height:1.5;margin-top:10px}
