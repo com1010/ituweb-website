@@ -6,7 +6,7 @@
    JavaScript cannot call it directly. This Pages Function proxies the request,
    caches the response and normalises the fields. */
 
-import { json } from "../../_lib/auth.js";
+import { json } from "../_lib/auth.js";
 
 const CR_BASE = "https://data.cr.gov.hk/cr/api/api/v1/api_builder/json";
 const MAX_TERM = 100;
@@ -30,15 +30,22 @@ function normaliseRow(row) {
   };
 }
 
-async function queryRegistry(term, scope, match) {
+async function queryRegistry(term, scope) {
+  /* Prefix matching is the only reliable operator in the current CR dataset.
+     Exact match is applied to these results in normalise stage below. */
   const upstream = new URL(`${CR_BASE}/${scope}/search`);
   upstream.searchParams.set("query[0][key1]", "Comp_name");
-  upstream.searchParams.set("query[0][key2]", match);
+  upstream.searchParams.set("query[0][key2]", "begins_with");
   upstream.searchParams.set("query[0][key3]", term);
   upstream.searchParams.set("format", "json");
 
   const res = await fetch(upstream.toString(), {
-    headers: { Accept: "application/json" },
+    headers: {
+      Accept: "application/json, text/plain, */*",
+      "Accept-Language": "en-US,en;q=0.9",
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      Referer: "https://www.cr.gov.hk/",
+    },
     signal: AbortSignal.timeout(15000),
   });
   const body = await res.text();
@@ -77,11 +84,19 @@ export async function onRequestGet({ request }) {
   const match = url.searchParams.get("match") === "equal" ? "equal" : "begins_with";
 
   try {
-    const upstream = await queryRegistry(term, scope, match);
-    const results = upstream.results
+    const upstream = await queryRegistry(term, scope);
+    let results = upstream.results
       .map(normaliseRow)
-      .filter((row) => row.nameEn || row.nameZh)
-      .slice(0, RESULT_LIMIT);
+      .filter((row) => row.nameEn || row.nameZh);
+
+    if (match === "equal") {
+      const needle = term.toLowerCase().replace(/\s+/g, " ").trim();
+      const equalTo = (value) => value.toLowerCase().replace(/\s+/g, " ").trim() === needle;
+      results = results.filter((row) => equalTo(row.nameEn) || equalTo(row.nameZh));
+    }
+
+    const total = results.length;
+    results = results.slice(0, RESULT_LIMIT);
 
     return json(
       {
@@ -89,7 +104,7 @@ export async function onRequestGet({ request }) {
         query: term,
         scope,
         match,
-        total: upstream.results.length,
+        total,
         results,
       },
       200,
