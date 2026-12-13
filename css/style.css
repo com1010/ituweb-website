@@ -298,6 +298,10 @@ button{font-family:inherit;cursor:pointer}
 .chat-msg.user{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
 .chat-msg b{color:var(--blue-dark)}
 .chat-msg a{color:var(--blue-dark);font-weight:600}
+.chat-typing span{animation:chat-dot 1.1s infinite;opacity:.25}
+.chat-typing span:nth-child(2){animation-delay:.15s}
+.chat-typing span:nth-child(3){animation-delay:.3s}
+@keyframes chat-dot{0%,60%,100%{opacity:.25}30%{opacity:1}}
 .chat-quick{display:flex;gap:7px;flex-wrap:wrap;padding:10px 14px 0;background:#fff}
 .chat-quick button{background:#eef3fd;border:1px solid #dbe4f7;color:var(--blue-dark);border-radius:20px;padding:6px 11px;font-size:.72rem;font-weight:600}
 .chat-quick button:hover{background:var(--blue);color:#fff}

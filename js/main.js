@@ -122,6 +122,156 @@
   var chatInput = document.getElementById("chatInput");
   var chatMessages = document.getElementById("chatMessages");
   var chatQuick = document.getElementById("chatQuick");
+  var conversationHistory = [];
+
+  var DEFAULT_SUGGESTIONS = [
+    "Hong Kong company setup",
+    "TCSP licence TC009615",
+    "Registered office address",
+    "Book a consultation"
+  ];
+
+  var INTENTS = [
+    {
+      id: "greeting",
+      terms: [["hello", 3], ["hi", 2], ["hey", 2], ["who are you", 4], ["what can you", 4], ["你好", 3], ["-help", 2], ["help", 1]],
+      suggestions: ["Hong Kong company setup", "Registered office address", "Trademark search", "Book a consultation"],
+      reply: "I am the ITUweb AI assistant. I can help with company formation, Hong Kong TCSP services, company secretary, registered office addresses, trademarks, tax, searches, AI automation and account login. What would you like to explore first?"
+    },
+    {
+      id: "tcsp",
+      terms: [["tcsp", 5], ["tc009615", 6], ["trust or company service", 5], ["牌照", 4], ["持牌", 4], ["信託", 3], ["信托", 3], ["licence", 2], ["license", 2]],
+      suggestions: ["Company secretary service", "SCR designated representative", "Registered office address", "Book a consultation"],
+      reply: "ITUweb.com is a member of <b>ITU Global Limited</b>, a Hong Kong Trust or Company Service Provider with licence <b>TC009615</b> under Cap. 615. We can act as your named company secretary and provide registered office addresses from our own Hong Kong offices. See the <a href='services/hong-kong-company-secretary-requirements.html'>company secretary guide</a> or <a href='services/scr-hk-significant-controllers-register.html'>SCR guide</a>."
+    },
+    {
+      id: "namecheck",
+      terms: [["company name", 5], ["name check", 5], ["name availability", 5], ["check availability", 4], ["查名", 5], ["公司名", 4], ["名稱", 3], ["名称", 3], ["available", 1]],
+      suggestions: ["How long does setup take?", "Company secretary requirements", "Registered office address", "Book a consultation"],
+      reply: "You can try our free indicative <b>Hong Kong company name search</b> at the top of this page. It uses Companies Registry open data; final clearance is confirmed by our licensed TCSP team before filing, because restricted words and name endings may still apply. <a href='contact.html#consultation'>Ask our team to check a name</a>."
+    },
+    {
+      id: "formation",
+      terms: [["company formation", 6], ["form a company", 6], ["set up a company", 5], ["setup a company", 5], ["incorporat", 5], ["register company", 5], ["hong kong company", 4], ["香港公司", 4], ["註冊公司", 5], ["注册公司", 5], ["開公司", 4], ["开公司", 4], ["170", 2]],
+      suggestions: ["Check a Hong Kong company name", "Company secretary requirements", "Registered office address", "Book a consultation"],
+      reply: "We support company formation and ongoing compliance in <b>170+ jurisdictions</b>. For Hong Kong, our licensed team can check a proposed name, prepare incorporation documents, appoint a company secretary, provide a registered office address, then help with bank account and bookkeeping setup. <a href='services.html#formation'>View formation services</a>. Which jurisdiction are you considering?"
+    },
+    {
+      id: "address",
+      terms: [["registered office", 6], ["registered address", 6], ["office address", 4], ["mail handling", 4], ["註冊地址", 5], ["注册地址", 5], ["秘書地址", 3], ["秘书地址", 3]],
+      suggestions: ["Company secretary service", "SCR support", "Book a consultation"],
+      reply: "Yes. ITUweb provides <b>registered office addresses</b> from our own Hong Kong commercial office properties, together with mail handling and statutory record support. This address can be used for official correspondence and regulatory notices. <a href='services.html#address'>See registered office services</a>."
+    },
+    {
+      id: "secretary",
+      terms: [["company secretary", 6], ["公司秘書", 6], ["公司秘书", 6], ["scr", 5], ["significant controller", 5], ["sole director", 4], ["statutory filing", 3], ["重要控制人", 5]],
+      suggestions: ["SCR guide", "Sole director rule", "Registered office address", "Book a consultation"],
+      reply: "A Hong Kong private company must appoint a company secretary. A sole director cannot also be the secretary, and a corporate secretary needs a valid TCSP licence. Our licensed team can act as your named secretary and support your <b>Significant Controllers Register</b>. <a href='services/hong-kong-company-secretary-requirements.html'>Read the secretary guide</a> or <a href='services/scr-hk-significant-controllers-register.html'>SCR guide</a>."
+    },
+    {
+      id: "trademark",
+      terms: [["trademark", 5], ["trade mark", 5], ["商標", 5], ["商标", 5], ["patent", 4], ["copyright", 4], ["brand protection", 4], ["ip ", 2]],
+      suggestions: ["Trademark search", "Global trademark registration", "Book a consultation"],
+      reply: "We handle <b>global trademark registration</b>, trademark text and logo searches, design patents, copyright and U.S. provisional patent applications. A search before filing helps reduce conflict risk. <a href='services.html#trademark'>See IP services</a>. Which market or brand are you planning to protect?"
+    },
+    {
+      id: "tax",
+      terms: [["tax", 5], ["vat", 5], ["bookkeep", 5], ["accounting", 4], ["sales tax", 5], ["報稅", 5], ["报税", 5], ["稅務", 4], ["税务", 4], ["記帳", 4], ["记账", 4]],
+      suggestions: ["US tax filing", "VAT and sales tax", "Book a consultation"],
+      reply: "We provide <b>flat-fee global bookkeeping</b>, U.S. business tax filing for foreign-owned companies, and VAT and U.S. sales tax registration and filing. We can help set up compliant processes after incorporation. <a href='services.html#tax'>Learn more about tax services</a>."
+    },
+    {
+      id: "search",
+      terms: [["litigation", 5], ["due diligence", 5], ["background check", 5], ["company search", 4], ["查冊", 5], ["查册", 5], ["盡職調查", 5], ["尽职调查", 5]],
+      suggestions: ["Litigation search", "Company due diligence", "Book a consultation"],
+      reply: "ITUweb Global Search covers U.S. litigation search, in-depth individual and company due diligence, and trademark searches through one gateway. Results are useful for partner checks, investments and dispute preparation. <a href='services.html#search'>View search services</a>."
+    },
+    {
+      id: "digital",
+      terms: [["ai agent", 5], ["automation", 4], ["web design", 4], ["e-commerce", 4], ["payment gateway", 4], ["seo", 4], ["geo", 3], ["website", 3], ["人工智能", 4], ["網站", 3], ["网站", 3]],
+      suggestions: ["AI agents", "SEO and GEO", "Book a consultation"],
+      reply: "Beyond compliance, we build <b>AI agents and automated workflows</b>, corporate websites with e-commerce payment gateways, and SEO and GEO campaigns so your brand can be found by both search engines and AI answer engines. <a href='services.html#digital'>See digital growth services</a>."
+    },
+    {
+      id: "login",
+      terms: [["login", 5], ["log in", 5], ["sign in", 5], ["password", 5], ["register", 3], ["sign up", 4], ["account", 3], ["登入", 5], ["登錄", 5], ["登录", 5], ["註冊", 3], ["注册", 3]],
+      suggestions: ["Create an account", "Google sign-in", "Contact support"],
+      reply: "You can <a href='login.html'>sign in with your email and password</a> or use Google ID. New users can create an account on the Register page. WeChat sign-in is not enabled yet; if you cannot access your account, use the Forgot password? link or <a href='contact.html'>contact support</a>."
+    },
+    {
+      id: "contact",
+      terms: [["consult", 5], ["book", 3], ["meeting", 4], ["human", 5], ["agent", 3], ["price", 4], ["cost", 4], ["fee", 4], ["quote", 5], ["how much", 4], ["聯絡", 4], ["联系", 4], ["報價", 5], ["报价", 5], ["多少錢", 4], ["多少钱", 4]],
+      suggestions: ["Hong Kong company setup", "Trademark registration", "Tax filing", "Company secretary"],
+      reply: "For a tailored quote or to speak with a specialist, please <a href='contact.html#consultation'>book a consultation</a> or email <b>help@ituweb.com</b>. Tell us your jurisdiction, company type and timeline, and our team will suggest the right package. Our team usually replies within one business day."
+    }
+  ];
+
+  function normalizeText(value) {
+    return String(value || "").toLowerCase().replace(/[\u3000\s]+/g, " ");
+  }
+
+  function findBestIntent(text) {
+    var q = normalizeText(text);
+    var best = null;
+    var bestScore = 0;
+    INTENTS.forEach(function (intent) {
+      var score = 0;
+      intent.terms.forEach(function (pair) {
+        if (q.indexOf(pair[0]) !== -1) score += pair[1];
+      });
+      if (score > bestScore) {
+        bestScore = score;
+        best = intent;
+      }
+    });
+    return bestScore >= 2 ? best : null;
+  }
+
+  function getFallbackReply(text, intent) {
+    var chosen = intent || findBestIntent(text);
+    if (chosen) return chosen.reply;
+    return "I can help with <b>company formation</b>, Hong Kong TCSP services (licence <b>TC009615</b>), company secretary, registered office addresses, trademarks, tax filing, global searches, AI agents and account login. For anything else, please <a href='contact.html'>contact our team</a> or email help@ituweb.com.";
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function renderBotText(text) {
+    return escapeHTML(text)
+      .replace(/\n/g, "<br>")
+      .replace(/(https:\/\/[^\s<]+)/g, function (url) {
+        var clean = url.replace(/[.,;:!?)]+$/, "");
+        var href = clean.replace(/&amp;/g, "&");
+        return '<a href="' + escapeHTML(href) + '" target="_blank" rel="noopener noreferrer">' + clean + "</a>";
+      });
+  }
+
+  function htmlToPlain(html) {
+    var div = document.createElement("div");
+    div.innerHTML = html;
+    return (div.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
+  function remember(role, content) {
+    conversationHistory.push({ role: role, content: String(content).slice(0, 600) });
+    if (conversationHistory.length > 8) conversationHistory = conversationHistory.slice(-8);
+  }
+
+  function setQuickSuggestions(list) {
+    if (!chatQuick) return;
+    chatQuick.innerHTML = "";
+    (list || DEFAULT_SUGGESTIONS).slice(0, 4).forEach(function (question) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("data-q", question);
+      button.textContent = question;
+      chatQuick.appendChild(button);
+    });
+    wrapCJK();
+  }
 
   function openChat() {
     if (!chatPanel) return;
@@ -137,97 +287,88 @@
   if (chatLauncher) chatLauncher.addEventListener("click", openChat);
   if (chatClose) chatClose.addEventListener("click", closeChat);
   if (chatQuick) {
-    chatQuick.querySelectorAll("button").forEach(function (b) {
-      b.addEventListener("click", function () { sendChatMessage(b.dataset.q, true); });
+    chatQuick.addEventListener("click", function (event) {
+      var button = event.target.closest("button[data-q]");
+      if (button) sendChatMessage(button.getAttribute("data-q"), true);
     });
   }
 
-  function addMsg(text, who) {
+  function addMsg(text, who, isHTML) {
     if (!chatMessages) return;
     var el = document.createElement("div");
     el.className = "chat-msg " + (who === "user" ? "user" : "bot");
-    if (who === "user") el.textContent = text;
-    else el.innerHTML = text; // bot replies are trusted static KB content
+    if (who === "user" || !isHTML) el.textContent = text;
+    else el.innerHTML = text;
     chatMessages.appendChild(el);
     chatMessages.scrollTop = chatMessages.scrollHeight;
+    wrapCJK();
+    return el;
   }
 
-  var KB = [
-    {
-      keys: ["license", "licence", "tcsp", "tc009615", "hong kong trust", "香港", "牌照"],
-      reply: "ITUweb.com is a member of <b>ITU Global Limited</b> holding a Hong Kong Trust and Company Service Provider (TCSP) licence, <b>TC009615</b>. We are licensed to provide company services, company secretary and company setup services, and we own Hong Kong office properties to supply registered office addresses for clients."
-    },
-    {
-      keys: ["registered office", "registered address", "office address", "address"],
-      reply: "Yes. With our own Hong Kong company office properties, we provide <b>registered office addresses</b> for clients, together with company secretary services. See our <a href='services.html#address'>Registered Office Address</a> page."
-    },
-    {
-      keys: ["company formation", "form a company", "set up", "setup", "incorporat", "register company"],
-      reply: "We handle company formation and operation in <b>170+ countries</b>, including Hong Kong, the US, UK, Canada, Japan, Singapore and the EU. Packages can include a local director, company secretary and a registered address. <a href='services.html#formation'>Explore formation services</a>."
-    },
-    {
-      keys: ["trademark", "trade mark", "brand", "patent", "copyright", "ip"],
-      reply: "Our IP team covers <b>global trademark registration</b>, design patents, copyright and U.S. provisional patent applications, plus trademark text / logo / comprehensive searches. <a href='services.html#trademark'>See IP services</a>."
-    },
-    {
-      keys: ["tax", "vat", "bookkeep", "accounting", "filing"],
-      reply: "We provide <b>flat-fee global bookkeeping</b>, U.S. business tax filing and VAT / U.S. sales tax compliance so your cross-border operations stay compliant. <a href='services.html#tax'>Learn more</a>."
-    },
-    {
-      keys: ["search", "diligence", "litigation", "background check", "report"],
-      reply: "ITUweb Global Search offers US litigation search, in-depth individual and company due diligence, and trademark searches through a single gateway. <a href='services.html#search'>View search services</a>."
-    },
-    {
-      keys: ["login", "sign in", "password", "account", "register", "sign up"],
-      reply: "You can <a href='login.html'>sign in to your ITUweb account</a> with your email and password, or create one via the Register link. If you forgot your password, use the 'Forgot password?' link on the login page."
-    },
-    {
-      keys: ["consult", "book", "meeting", "human", "agent", "_contact", "price", "cost", "fee", "how much"],
-      reply: "For a tailored quote or to speak with a specialist, please <a href='contact.html#consultation'>book a consultation</a> or email help@ituweb.com. Our team usually replies within one business day."
-    },
-    {
-      keys: ["hello", "hi", "hey", "help", "what can you", "who are you", "about"],
-      reply: "I am the ITUweb AI assistant. I can help with company formation, trademarks, tax, our Hong Kong TCSP licence, registered office addresses, searches and login support. What would you like to know?"
+  function finishReply(typing, html, plain) {
+    if (typing && typing.parentNode) {
+      typing.innerHTML = html;
+      typing.className = "chat-msg bot";
+    } else {
+      addMsg(html, "bot", true);
     }
-  ];
-
-  function getReply(text) {
-    var q = text.toLowerCase();
-    for (var i = 0; i < KB.length; i++) {
-      for (var j = 0; j < KB[i].keys.length; j++) {
-        if (q.indexOf(KB[i].keys[j]) !== -1) return KB[i].reply;
-      }
-    }
-    return "Thanks for your message. I can help with company formation, trademarks, tax filing, our Hong Kong TCSP licence (TC009615), registered office addresses, global searches and account login. For anything else, please <a href='contact.html'>contact our team</a> or email help@ituweb.com.";
+    remember("assistant", plain);
+    wrapCJK();
+    if (chatMessages) chatMessages.scrollTop = chatMessages.scrollHeight;
   }
 
   function sendChatMessage(text, isUser) {
     if (!chatMessages || !text || !text.trim()) return;
-    if (isUser) addMsg(text.trim(), "user");
+    var userText = text.trim();
+    var priorHistory = conversationHistory.slice();
+    if (isUser) {
+      addMsg(userText, "user", false);
+      remember("user", userText);
+    }
+
     var typing = document.createElement("div");
-    typing.className = "chat-msg bot";
-    typing.textContent = "Typing...";
+    typing.className = "chat-msg bot chat-typing";
+    typing.innerHTML = "Typing<span>.</span><span>.</span><span>.</span>";
     chatMessages.appendChild(typing);
     chatMessages.scrollTop = chatMessages.scrollHeight;
-    setTimeout(function () {
-      if (!typing.parentNode) return;
-      typing.innerHTML = getReply(text);
-      chatMessages.scrollTop = chatMessages.scrollHeight;
-    }, 550);
-  }
 
-  function escapeHTML(s) {
-    return s.replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
+    var intent = findBestIntent(userText);
+    setQuickSuggestions(intent && intent.suggestions ? intent.suggestions : DEFAULT_SUGGESTIONS);
+
+    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (controller) controller.abort(); }, 10000);
+
+    fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ message: userText, history: priorHistory }),
+      signal: controller ? controller.signal : undefined
+    })
+      .then(function (response) {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.json();
+      })
+      .then(function (data) {
+        clearTimeout(timer);
+        var reply = data && typeof data.reply === "string" ? data.reply.trim() : "";
+        if (!reply) throw new Error("Empty reply");
+        finishReply(typing, renderBotText(reply), reply);
+      })
+      .catch(function () {
+        clearTimeout(timer);
+        var local = getFallbackReply(userText, intent);
+        finishReply(typing, local, htmlToPlain(local));
+      });
   }
 
   if (chatForm) {
-    chatForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var v = chatInput.value;
+    chatForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!chatInput) return;
+      var value = chatInput.value;
       chatInput.value = "";
-      sendChatMessage(v, true);
+      sendChatMessage(value, true);
     });
   }
 
