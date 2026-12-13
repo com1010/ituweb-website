@@ -228,21 +228,70 @@
     });
   }
 
-  /* ---------- Demo auth forms (front-end only) ---------- */
+  /* ---------- Email/password (UserID) auth forms ---------- */
+  function showAuthFormError(form, msg) {
+    var old = form.querySelector(".auth-form-error");
+    if (old) old.remove();
+    var el = document.createElement("p");
+    el.className = "auth-form-error";
+    el.setAttribute("role", "alert");
+    el.textContent = msg;
+    form.appendChild(el);
+  }
+
+  function submitAuthForm(form, endpoint, payload, btn) {
+    var old = form.querySelector(".auth-form-error");
+    if (old) old.remove();
+    btn.disabled = true;
+    var original = btn.textContent;
+    btn.textContent = "Please wait...";
+    fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify(payload),
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        if (!res.ok) {
+          showAuthFormError(form, res.data.error || "Something went wrong. Please try again.");
+          btn.disabled = false;
+          btn.textContent = original;
+          return;
+        }
+        if (res.data.user) {
+          try { sessionStorage.setItem("ituweb_user", JSON.stringify(res.data.user)); } catch (e) {}
+        }
+        window.location.href = "account.html";
+      })
+      .catch(function () {
+        showAuthFormError(form, "Network error. Please try again.");
+        btn.disabled = false;
+        btn.textContent = original;
+      });
+  }
+
   var loginForm = document.getElementById("loginForm");
   if (loginForm) {
     loginForm.addEventListener("submit", function (e) {
       e.preventDefault();
       var email = loginForm.querySelector("input[type=email]").value;
-      showToast("Demo sign-in submitted for " + email + ". Connect a backend to enable real login.");
+      var password = loginForm.querySelector("input[type=password]").value;
+      submitAuthForm(loginForm, "/api/auth/login",
+        { email: email, password: password },
+        loginForm.querySelector("button[type=submit]"));
     });
   }
   var registerForm = document.getElementById("registerForm");
   if (registerForm) {
     registerForm.addEventListener("submit", function (e) {
       e.preventDefault();
-      var email = registerForm.querySelector("input[type=email]").value;
-      showToast("Demo registration submitted for " + email + ". Connect a backend to enable real accounts.");
+      var name = document.getElementById("rname").value;
+      var email = document.getElementById("remail").value;
+      var password = document.getElementById("rpass").value;
+      submitAuthForm(registerForm, "/api/auth/register",
+        { name: name, email: email, password: password },
+        registerForm.querySelector("button[type=submit]"));
     });
   }
   /* Contact form posts natively to FormSubmit (see contact.html).

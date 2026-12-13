@@ -4,5 +4,6 @@ export async function onRequestGet({ env }) {
   return json({
     googleClientId: clientId(env),
     wechatEnabled: wechatConfigured(env),
+    emailEnabled: true,
   });
 }

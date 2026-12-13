@@ -327,6 +327,8 @@ button{font-family:inherit;cursor:pointer}
 .field-row{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;margin-bottom:20px}
 .field-row a{font-weight:600}
 .auth-submit{width:100%;padding:14px;font-size:.95rem}
+.auth-submit:disabled{opacity:.65;cursor:not-allowed}
+.auth-form-error{background:#fff1f0;border:1px solid #ffccc7;color:#cf1322;border-radius:8px;padding:11px 13px;font-size:.84rem;margin:4px 0 16px;line-height:1.45}
 .auth-foot{text-align:center;font-size:.86rem;margin-top:24px;color:var(--gray)}
 .auth-foot a{font-weight:600}
 
