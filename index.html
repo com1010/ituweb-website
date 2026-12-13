@@ -68,6 +68,32 @@
     </div>
   </header>
 
+  <!-- ===== Live HK Company Name Check - Top Feature ===== -->
+  <section class="name-check-section" id="name-check">
+    <div class="container">
+      <div class="cr-widget" id="hk-name-check">
+        <div class="cr-head">
+          <div class="cr-head-icon" aria-hidden="true">&#128269;</div>
+          <div>
+            <h3>Hong Kong Company Name Availability Check</h3>
+            <p>Search live Hong Kong Companies Registry data, updated daily. Check whether an English or Chinese company name is already in use before you file.</p>
+          </div>
+        </div>
+        <form class="cr-form" id="crSearchForm">
+          <input type="text" id="crQuery" placeholder="e.g. ITU GLOBAL" aria-label="Company name to search" minlength="2" maxlength="100" required autocomplete="off">
+          <select id="crMatch" aria-label="Match type">
+            <option value="begins_with">Begins with</option>
+            <option value="equal">Exact match</option>
+          </select>
+          <button type="submit" class="btn btn-primary" id="crSubmit">Check Name</button>
+        </form>
+        <div class="cr-status" id="crStatus" role="status" aria-live="polite"></div>
+        <div class="cr-results" id="crResults"></div>
+        <p class="cr-disclaimer">Indicative search based on Companies Registry open data for live local companies. Final name clearance is verified by our licensed TCSP team before filing; restricted words and "Limited" / <span class="zh">&#26377;&#38480;&#20844;&#21496;</span> endings may still apply. For the full official search, visit the <a href="https://www.e-services.cr.gov.hk/" target="_blank" rel="noopener noreferrer">CR e-Services Portal</a>.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- ===== Hong Kong Setup - Top Feature ===== -->
   <section class="hk-setup-section" id="hong-kong-setup">
     <div class="container hk-setup-grid">
@@ -280,28 +306,6 @@
         <span class="section-label">GLOBAL SEARCH</span>
         <h2>Global Company / Individual Search</h2>
         <p>Search companies or individuals anywhere in the world. ITUweb Global Search provides multiple search options through a single gateway.</p>
-      </div>
-
-      <!-- ===== Live HK Company Name Check (Companies Registry open data) ===== -->
-      <div class="cr-widget" id="hk-name-check">
-        <div class="cr-head">
-          <div class="cr-head-icon" aria-hidden="true">&#128269;</div>
-          <div>
-            <h3>Hong Kong Company Name Availability Check</h3>
-            <p>Search live Hong Kong Companies Registry data, updated daily. Check whether an English or Chinese company name is already in use before you file.</p>
-          </div>
-        </div>
-        <form class="cr-form" id="crSearchForm">
-          <input type="text" id="crQuery" placeholder="e.g. ITU GLOBAL" aria-label="Company name to search" minlength="2" maxlength="100" required autocomplete="off">
-          <select id="crMatch" aria-label="Match type">
-            <option value="begins_with">Begins with</option>
-            <option value="equal">Exact match</option>
-          </select>
-          <button type="submit" class="btn btn-primary" id="crSubmit">Check Name</button>
-        </form>
-        <div class="cr-status" id="crStatus" role="status" aria-live="polite"></div>
-        <div class="cr-results" id="crResults"></div>
-        <p class="cr-disclaimer">Indicative search based on Companies Registry open data for live local companies. Final name clearance is verified by our licensed TCSP team before filing; restricted words and "Limited" / <span class="zh">&#26377;&#38480;&#20844;&#21496;</span> endings may still apply. For the full official search, visit the <a href="https://www.e-services.cr.gov.hk/" target="_blank" rel="noopener noreferrer">CR e-Services Portal</a>.</p>
       </div>
 
       <div class="card-grid three">

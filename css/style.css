@@ -343,6 +343,7 @@ button{font-family:inherit;cursor:pointer}
 .faq-item h3{font-size:.98rem;margin:0 0 6px}
 
 /* ----- Live Hong Kong company name search ----- */
+.name-check-section{padding:44px 0 8px;background:linear-gradient(180deg,#fff 0%,#f7faff 100%)}
 .cr-widget{background:#fff;border:1px solid #dbe4f7;border-radius:var(--radius);padding:32px;margin-bottom:34px;box-shadow:var(--shadow);scroll-margin-top:96px}
 .cr-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:22px}
 .cr-head-icon{width:48px;height:48px;border-radius:12px;background:rgba(116,150,238,.14);color:var(--blue-dark);display:grid;place-items:center;font-size:1.4rem;flex:none}
@@ -403,6 +404,8 @@ button{font-family:inherit;cursor:pointer}
   h2{font-size:1.7rem}
   .country-grid{grid-template-columns:repeat(3,1fr)}
   .card-grid.three{grid-template-columns:1fr}
+  .name-check-section{padding:28px 0 4px}
+  .cr-widget{padding:22px;margin-bottom:24px}
   .hk-setup-section{padding:48px 0 42px}
   .hk-setup-copy h1{font-size:2rem}
   .hk-steps-grid{grid-template-columns:1fr}
