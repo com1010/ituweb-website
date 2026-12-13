@@ -345,6 +345,22 @@ button{font-family:inherit;cursor:pointer}
 .faq-item{border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin-bottom:12px;background:#fff}
 .faq-item h3{font-size:.98rem;margin:0 0 6px}
 
+/* ----- Launch banner (top of page) ----- */
+.launch-banner{background:linear-gradient(135deg,#1f3a8a 0%,#3f63c4 45%,#7496ee 100%);color:#fff;padding:30px 0;text-align:center}
+.launch-banner-inner{display:flex;flex-direction:column;gap:8px;align-items:center}
+.launch-banner .launch-zh{font-family:Lora,Georgia,serif;font-size:1.45rem;font-weight:600;margin:0;line-height:1.4;letter-spacing:.5px}
+.launch-banner .launch-en{font-size:1rem;font-weight:500;letter-spacing:.6px;margin:0;color:rgba(255,255,255,.92)}
+
+/* ----- ITUweb Hong Kong value proposition (after company search) ----- */
+.hk-value-section{padding:16px 0 44px;background:linear-gradient(180deg,#f7faff 0%,#fff 100%)}
+.hk-value-card{background:#fff;border:1px solid #dbe4f7;border-left:4px solid var(--blue);border-radius:var(--radius);padding:34px 38px;box-shadow:var(--shadow)}
+.hk-value-title{font-family:Lora,Georgia,serif;font-size:1.7rem;line-height:1.35;margin-bottom:18px}
+.hk-value-lead{font-size:1rem;color:var(--gray);line-height:1.8;max-width:900px;margin-bottom:26px}
+.hk-value-block{border-top:1px solid var(--border);padding-top:22px}
+.hk-value-block h3{font-size:1.2rem;margin-bottom:12px}
+.hk-value-block p{font-size:.96rem;color:var(--gray);line-height:1.8;max-width:900px;margin-bottom:0}
+.hk-value-block a{font-weight:600}
+
 /* ----- Live Hong Kong company name search ----- */
 .name-check-section{padding:44px 0 8px;background:linear-gradient(180deg,#fff 0%,#f7faff 100%)}
 .cr-widget{background:#fff;border:1px solid #dbe4f7;border-radius:var(--radius);padding:32px;margin-bottom:34px;box-shadow:var(--shadow);scroll-margin-top:96px}
@@ -407,6 +423,12 @@ button{font-family:inherit;cursor:pointer}
   h2{font-size:1.7rem}
   .country-grid{grid-template-columns:repeat(3,1fr)}
   .card-grid.three{grid-template-columns:1fr}
+  .launch-banner{padding:24px 16px}
+  .launch-banner .launch-zh{font-size:1.15rem}
+  .launch-banner .launch-en{font-size:.88rem}
+  .hk-value-section{padding:8px 0 32px}
+  .hk-value-card{padding:24px 20px}
+  .hk-value-title{font-size:1.35rem}
   .name-check-section{padding:28px 0 4px}
   .cr-widget{padding:22px;margin-bottom:24px}
   .hk-setup-section{padding:48px 0 42px}
